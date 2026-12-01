@@ -1,0 +1,97 @@
+{% extends "events/base.html" %}
+
+{% block title %}My club events · Eventio{% endblock %}
+
+{% block extra_head %}
+<style>
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .head h1 { margin: 0; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .filters select { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
+  .event { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center;
+           padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .event:last-child { border-bottom: none; }
+  .event h2 { font-size: 16px; margin: 0 0 4px; }
+  .meta { font-size: 13px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
+  .badge { font-size: 12px; padding: 2px 8px; border-radius: 99px; font-weight: 600; vertical-align: middle; }
+  .badge-draft { background: #eef0f4; color: #475467; }
+  .badge-published { background: #e6f4ea; color: #1e7b34; }
+  .badge-cancelled { background: #fdecea; color: #b42318; }
+  .badge-completed { background: #e8eefc; color: #3346d3; }
+  .actions { display: flex; gap: 8px; }
+  .empty { text-align: center; padding: 40px 16px; }
+  .list { padding: 0; }
+  .pager { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
+  @media (max-width: 560px) { .event { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="head">
+  <h1>My club events</h1>
+  <a class="btn btn-primary" href="{% url 'events:lead_event_create' %}">+ Create event</a>
+</div>
+
+<form class="filters" method="get">
+  {% if clubs|length > 1 %}
+    <select name="club" onchange="this.form.submit()" aria-label="Club">
+      <option value="">All clubs</option>
+      {% for club in clubs %}
+        <option value="{{ club.pk }}" {% if selected_club == club.pk|stringformat:"s" %}selected{% endif %}>{{ club.name }}</option>
+      {% endfor %}
+    </select>
+  {% endif %}
+  <select name="status" onchange="this.form.submit()" aria-label="Status">
+    <option value="">All statuses</option>
+    {% for value, label in statuses %}
+      <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <noscript><button class="btn" type="submit">Filter</button></noscript>
+</form>
+
+<div class="card list">
+  {% for event in events %}
+    <div class="event">
+      <div>
+        <h2>
+          {{ event.title }}
+          <span class="badge badge-{{ event.status }}">{{ event.get_status_display }}</span>
+        </h2>
+        <div class="meta">
+          <span>📅 {{ event.start_at|date:"d M Y, H:i" }} – {{ event.end_at|date:"H:i" }}</span>
+          {% if event.location %}<span>📍 {{ event.location }}</span>{% endif %}
+          <span>👥 {{ event.approved_total }}/{{ event.capacity }} approved</span>
+          {% if event.pending_total %}<span>⏳ {{ event.pending_total }} pending</span>{% endif %}
+          {% if clubs|length > 1 %}<span>🏷 {{ event.club.name }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="actions">
+        {% if event.is_locked %}
+          <span class="muted">Read only</span>
+        {% else %}
+          <a class="btn" href="{% url 'events:lead_event_edit' event.pk %}">Edit</a>
+          <a class="btn" href="{% url 'events:lead_event_delete' event.pk %}">Delete</a>
+        {% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <div class="empty">
+      <p class="muted">No events yet.</p>
+      <a class="btn btn-primary" href="{% url 'events:lead_event_create' %}">Create your first event</a>
+    </div>
+  {% endfor %}
+</div>
+
+{% if is_paginated %}
+  <div class="pager">
+    {% if page_obj.has_previous %}
+      <a class="btn" href="?page={{ page_obj.previous_page_number }}&club={{ selected_club|urlencode }}&status={{ selected_status|urlencode }}">← Previous</a>
+    {% endif %}
+    <span class="muted" style="align-self:center">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a class="btn" href="?page={{ page_obj.next_page_number }}&club={{ selected_club|urlencode }}&status={{ selected_status|urlencode }}">Next →</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

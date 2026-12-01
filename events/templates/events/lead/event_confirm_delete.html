@@ -1,0 +1,31 @@
+{% extends "events/base.html" %}
+
+{% block title %}Delete event · Eventio{% endblock %}
+
+{% block content %}
+<h1>Delete “{{ event.title }}”?</h1>
+
+<div class="card" style="max-width:640px">
+  <p class="muted" style="margin-top:0">
+    {{ event.club.name }} · {{ event.start_at|date:"d M Y, H:i" }}{% if event.location %} · {{ event.location }}{% endif %}
+  </p>
+
+  {% if has_applications %}
+    <p>
+      Students have already applied to this event, so it will be <strong>cancelled</strong>, not removed.
+      Students keep a record of it{% if active_applicants %} and <strong>{{ active_applicants }}</strong>
+      applicant(s) will get a notification{% endif %}.
+    </p>
+  {% else %}
+    <p>Nobody has applied yet. The event will be <strong>permanently deleted</strong>.</p>
+  {% endif %}
+
+  <form method="post" style="display:flex; gap:8px; margin-top:16px">
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit">
+      {% if has_applications %}Cancel event{% else %}Delete event{% endif %}
+    </button>
+    <a class="btn" href="{% url 'events:lead_event_list' %}">Go back</a>
+  </form>
+</div>
+{% endblock %}
