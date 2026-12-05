@@ -1,0 +1,60 @@
+{% extends "events/base.html" %}
+
+{% block title %}{% if object %}Edit event{% else %}Create event{% endif %} · Eventio{% endblock %}
+
+{% block extra_head %}
+<style>
+  form.card { max-width: 640px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .field input, .field textarea, .field select {
+    width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus { outline: 2px solid #c7cdf6; border-color: var(--primary); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .errorlist { list-style: none; padding: 0; margin: 6px 0 0; color: var(--danger); font-size: 13px; }
+  .field.has-error input, .field.has-error textarea, .field.has-error select { border-color: var(--danger); }
+  .help { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .buttons { display: flex; gap: 8px; margin-top: 8px; }
+  .club-note { margin: -4px 0 16px; }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>{% if object %}Edit “{{ object.title }}”{% else %}Create event{% endif %}</h1>
+
+<form class="card" method="post" novalidate>
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  {% for hidden in form.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+
+  {% if object %}
+    <p class="muted club-note">Club: <strong>{{ object.club.name }}</strong></p>
+  {% elif form.club.is_hidden %}
+    <p class="muted club-note">Club: <strong>{{ form.fields.club.initial.name }}</strong></p>
+  {% endif %}
+
+  {% for field in form.visible_fields %}
+    {% if field.name == "start_at" %}<div class="row">{% endif %}
+    <div class="field{% if field.errors %} has-error{% endif %}">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.name == "capacity" and object %}
+        <div class="help">Approved so far: {{ object.approved_count }}</div>
+      {% endif %}
+      {{ field.errors }}
+    </div>
+    {% if field.name == "end_at" %}</div>{% endif %}
+  {% endfor %}
+
+  <div class="buttons">
+    <button class="btn btn-primary" type="submit">{% if object %}Save changes{% else %}Create event{% endif %}</button>
+    <a class="btn" href="{% url 'events:lead_event_list' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
