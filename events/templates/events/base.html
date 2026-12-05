@@ -39,10 +39,18 @@
 <body>
   <header>
     <div class="bar">
-      <a class="brand" href="{% url 'events:lead_event_list' %}">Eventio</a>
+      {% if user.is_authenticated and user.role == 'student' %}
+        <a class="brand" href="{% url 'events:student_event_list' %}">Eventio</a>
+      {% else %}
+        <a class="brand" href="{% url 'events:lead_event_list' %}">Eventio</a>
+      {% endif %}
       <nav>
         {% if user.is_authenticated %}
-          <a href="{% url 'events:lead_event_list' %}">My club events</a>
+          {% if user.role == 'student' %}
+            <a href="{% url 'events:student_event_list' %}">Find events</a>
+          {% else %}
+            <a href="{% url 'events:lead_event_list' %}">My club events</a>
+          {% endif %}
           <span>{{ user }}</span>
           <form method="post" action="{% url 'logout' %}" style="margin:0">
             {% csrf_token %}

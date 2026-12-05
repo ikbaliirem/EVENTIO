@@ -76,3 +76,10 @@ http://127.0.0.1:8000/club/events/ adresine gidip `lead` / `lead12345` ile giri�
 - `events/test_club_lead_events.py`: 32 test (`python manage.py test events`)
 
 > `accounts/` altındaki giriş sayfası (`registration/login.html`) sadece test içindir. Giriş görevi birleşince onunla değiştirilmeli.
+
+## Öğrenci: etkinliğe başvurma
+
+Öğrenciler oturum açtıktan sonra `/events/` adresinden yaklaşan, yayındaki
+etkinlikleri görür. **Apply** ile gönderilen başvuru `pending` durumunda
+kaydedilir. Aynı öğrenci aynı etkinliğe tekrar başvuramaz; onaylı başvuru sayısı
+kontenjana ulaştıysa yeni başvuru alınmaz.
