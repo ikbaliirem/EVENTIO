@@ -76,3 +76,39 @@ http://127.0.0.1:8000/club/events/ adresine gidip `lead` / `lead12345` ile giri�
 - `events/test_club_lead_events.py`: 32 test (`python manage.py test events`)
 
 > `accounts/` altındaki giriş sayfası (`registration/login.html`) sadece test içindir. Giriş görevi birleşince onunla değiştirilmeli.
+
+## Öğrenci: etkinliğe başvurma
+
+Öğrenciler oturum açtıktan sonra `/events/` adresinden yaklaşan, yayındaki
+etkinlikleri görür. **Apply** ile gönderilen başvuru `pending` durumunda
+kaydedilir. Aynı öğrenci aynı etkinliğe tekrar başvuramaz; onaylı başvuru sayısı
+kontenjana ulaştıysa yeni başvuru alınmaz.
+
+## Ücretsiz deneme yayını (Render + Neon)
+
+Bu yapılandırma, Render'ın ücretsiz Python web hizmetini ve Neon'ın ücretsiz
+PostgreSQL planını kullanır. Gerçek kullanıcı verisi veya kesintisiz hizmet
+gerektiren üretim kullanımı için ücretsiz planların sınırlarını göz önünde
+bulundurun.
+
+1. Neon'da ücretsiz bir PostgreSQL projesi oluşturun. Render ile aynı bölgeyi
+   seçip **pooled connection string** değerini alın; `sslmode=require` içerdiğini
+   kontrol edin.
+2. Render'da **New → Blueprint** ile `ikbaliirem/EVENTIO` reposunu bağlayın ve
+   `render.yaml` bulunan dalı seçin. PR #2 henüz `main`'e birleştirilmediyse
+   `feature/student-event-application` dalını seçin.
+3. İstenen `DATABASE_URL` alanına Neon bağlantı adresini girip ücretsiz Blueprint'i
+   oluşturun. Render uygulama `SECRET_KEY` ve admin şifresini kendisi üretir.
+4. Servis açıldıktan sonra Render'ın **Environment** bölümündeki
+   `DJANGO_SUPERUSER_PASSWORD` değerini güvenli biçimde alın. Giriş adı
+   `eventio_admin`; yönetim ekranı `/admin/` adresindedir. Parolayı repoya veya
+   herkese açık bir mesaja koymayın. Ekip arkadaşlarına ayrı hesaplar açın.
+
+Render ücretsiz web hizmeti 15 dakika istek almazsa uykuya geçer; sonraki ilk
+istek yaklaşık bir dakika sürebilir. Render'ın ücretsiz PostgreSQL'i 30 günde
+sona erdiği için bu kurulumda Neon kullanılıyor. Neon Free aylık 100 CU-saat ve
+proje başına 1 GB saklama alanı sunar; kotalar aşılırsa bağlantılar bir sonraki
+dönem başlayana kadar askıya alınabilir. Render free dosya sistemi kalıcı değildir;
+buraya yüklenen logo veya diğer medya dosyaları yeniden başlatma/deploy sonrası
+kaybolabilir. Ayrıntılar için [Render Free](https://render.com/docs/free) ve
+[Neon plan sınırları](https://neon.com/docs/introduction/plans) sayfalarına bakın.
