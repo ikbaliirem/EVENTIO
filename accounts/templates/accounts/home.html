@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Eventio - Home</title>
+</head>
+<body>
+  <h1>Welcome, {{ user.get_full_name|default:user.username }}</h1>
+  <p>Your role: {{ user.get_role_display }}</p>
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit">Log out</button>
+  </form>
+</body>
+</html>

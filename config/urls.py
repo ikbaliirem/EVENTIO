@@ -22,8 +22,6 @@ from .views import home
 urlpatterns = [
     path('', home, name='home'),
     path('admin/', admin.site.urls),
-    # Temporary login/logout pages so club lead screens can be tested.
-    # Replace when the authentication task is merged.
-    path('accounts/', include('django.contrib.auth.urls')),
+    path('', include('accounts.urls')),
     path('', include('events.urls')),
 ]
