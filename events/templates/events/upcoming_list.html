@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Eventio - Upcoming events</title>
+</head>
+<body>
+  <h1>Upcoming events</h1>
+  {% if events %}
+  <table border="1" cellpadding="6">
+    <tr>
+      <th>Title</th>
+      <th>Date</th>
+      <th>Club</th>
+      <th>Free places</th>
+    </tr>
+    {% for event in events %}
+    <tr>
+      <td>{{ event.title }}</td>
+      <td>{{ event.start_at|date:"d M Y, H:i" }}</td>
+      <td>{{ event.club }}</td>
+      <td>{{ event.seats_left }} / {{ event.capacity }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No upcoming events yet.</p>
+  {% endif %}
+</body>
+</html>
