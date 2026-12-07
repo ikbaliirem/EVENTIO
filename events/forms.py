@@ -1,7 +1,7 @@
 from django import forms
 from django.utils import timezone
 
-from .models import Application, Event
+from .models import Application, Club, Event
 from .permissions import lead_clubs
 
 DATETIME_LOCAL_FORMAT = "%Y-%m-%dT%H:%M"
@@ -154,3 +154,16 @@ class EventForm(forms.ModelForm):
         if start_at and end_at and end_at <= start_at:
             self.add_error("end_at", "The event must end after it starts.")
         return cleaned
+
+
+class ClubDescriptionForm(forms.ModelForm):
+    """Only the club description is editable from the public profile page."""
+
+    class Meta:
+        model = Club
+        fields = ["description"]
+        widgets = {"description": forms.Textarea(attrs={"rows": 7})}
+        labels = {"description": "Club description"}
+
+    def clean_description(self):
+        return self.cleaned_data["description"].strip()

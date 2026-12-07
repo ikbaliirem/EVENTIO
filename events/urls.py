@@ -1,11 +1,19 @@
 from django.urls import path
 
 from . import lead_views
+from . import club_views
 from . import student_views
 
 app_name = "events"
 
 urlpatterns = [
+    # Club profiles
+    path("clubs/<int:pk>/", club_views.ClubProfileView.as_view(), name="club_profile"),
+    path(
+        "clubs/<int:pk>/edit/",
+        club_views.ClubDescriptionUpdateView.as_view(),
+        name="club_profile_edit",
+    ),
     # Student: browse published events and apply
     path("events/", student_views.StudentEventListView.as_view(), name="student_event_list"),
     path(

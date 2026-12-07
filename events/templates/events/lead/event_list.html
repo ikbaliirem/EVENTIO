@@ -7,6 +7,7 @@
   .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
   .head h1 { margin: 0; }
   .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .club-profiles { display: flex; gap: 8px; flex-wrap: wrap; margin: -4px 0 16px; }
   .filters select { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
   .event { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center;
            padding: 14px 16px; border-bottom: 1px solid var(--line); }
@@ -30,6 +31,12 @@
 <div class="head">
   <h1>My club events</h1>
   <a class="btn btn-primary" href="{% url 'events:lead_event_create' %}">+ Create event</a>
+</div>
+
+<div class="club-profiles" aria-label="Club profiles">
+  {% for club in clubs %}
+    <a class="btn" href="{% url 'events:club_profile' club.pk %}">{{ club.name }} profile</a>
+  {% endfor %}
 </div>
 
 <form class="filters" method="get">
@@ -63,7 +70,7 @@
           {% if event.location %}<span>📍 {{ event.location }}</span>{% endif %}
           <span>👥 {{ event.approved_total }}/{{ event.capacity }} approved</span>
           {% if event.pending_total %}<span>⏳ {{ event.pending_total }} pending</span>{% endif %}
-          {% if clubs|length > 1 %}<span>🏷 {{ event.club.name }}</span>{% endif %}
+          <span>🏷 <a href="{% url 'events:club_profile' event.club.pk %}">{{ event.club.name }}</a></span>
         </div>
       </div>
       <div class="actions">
