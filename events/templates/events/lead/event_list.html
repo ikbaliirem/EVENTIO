@@ -74,6 +74,9 @@
         </div>
       </div>
       <div class="actions">
+        <a class="btn" href="{% url 'events:lead_application_list' event.pk %}">
+          Applications ({{ event.pending_total }} pending)
+        </a>
         {% if event.is_locked %}
           <span class="muted">Read only</span>
         {% else %}

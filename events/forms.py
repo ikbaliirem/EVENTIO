@@ -167,3 +167,30 @@ class ClubDescriptionForm(forms.ModelForm):
 
     def clean_description(self):
         return self.cleaned_data["description"].strip()
+
+
+class ApplicationReviewForm(forms.ModelForm):
+    """A club lead's decision and optional reason for a pending application."""
+
+    status = forms.ChoiceField(
+        choices=(
+            (Application.Status.APPROVED, "Approve"),
+            (Application.Status.REJECTED, "Reject"),
+        ),
+        label="Decision",
+    )
+    rejection_reason = forms.CharField(
+        max_length=255,
+        required=False,
+        label="Rejection reason (optional)",
+    )
+
+    class Meta:
+        model = Application
+        fields = ["status", "rejection_reason"]
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("status") != Application.Status.REJECTED:
+            cleaned["rejection_reason"] = ""
+        return cleaned
