@@ -12,6 +12,9 @@ services:
         generateValue: true
       - key: DEBUG
         value: "false"
+      # US9 demo: decision e-mails are printed to the Render logs, no mail account needed.
+      - key: EMAIL_BACKEND
+        value: django.core.mail.backends.console.EmailBackend
       - key: DJANGO_SUPERUSER_USERNAME
         value: eventio_admin
       - key: DJANGO_SUPERUSER_EMAIL

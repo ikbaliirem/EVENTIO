@@ -3,9 +3,11 @@
 from django.contrib import messages
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse
 from django.views import View
 from django.views.generic import ListView
 
+from .emails import send_application_decision_email
 from .forms import ApplicationReviewForm
 from .models import Application, Event, Notification
 from .permissions import ClubLeadRequiredMixin, events_managed_by
@@ -91,6 +93,12 @@ class LeadApplicationReviewView(ClubLeadRequiredMixin, View):
                 recipient=application.student,
                 application=application,
                 message=notice[:255],
+            )
+
+            # US9: e-mail the student only after the decision is really saved.
+            events_url = request.build_absolute_uri(reverse("events:student_event_list"))
+            transaction.on_commit(
+                lambda: send_application_decision_email(application, events_url)
             )
 
         return redirect("events:lead_application_list", event_pk=event.pk)
