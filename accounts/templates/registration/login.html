@@ -1,17 +1,29 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Eventio - Log in</title>
-</head>
-<body>
-  <h1>Log in</h1>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-    <button type="submit">Log in</button>
-  </form>
-  <p>No account yet? <a href="{% url 'register' %}">Register</a></p>
-</body>
-</html>
+{% extends "events/base.html" %}
+
+{% block title %}Log in · Eventio{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <h1 class="h3 mb-1">Log in</h1>
+        <p class="text-body-secondary mb-4">Welcome back to Eventio.</p>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for error in form.non_field_errors %}
+            <div class="alert alert-danger py-2">{{ error }}</div>
+          {% endfor %}
+          {% for field in form %}
+            {% include "events/includes/field.html" %}
+          {% endfor %}
+          {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+          <button class="btn btn-primary w-100" type="submit">Log in</button>
+        </form>
+      </div>
+    </div>
+    <p class="text-center mt-3">No account yet? <a href="{% url 'register' %}">Register</a></p>
+  </div>
+</div>
+{% endblock %}

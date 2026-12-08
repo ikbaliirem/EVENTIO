@@ -2,74 +2,67 @@
 
 {% block title %}Events · Eventio{% endblock %}
 
-{% block extra_head %}
-<style>
-  .head { margin-bottom: 16px; }
-  .head h1 { margin-bottom: 4px; }
-  .event { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center;
-           padding: 16px; border-bottom: 1px solid var(--line); }
-  .event:last-child { border-bottom: none; }
-  .event h2 { font-size: 17px; margin: 0 0 5px; }
-  .meta { font-size: 13px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
-  .description { margin: 8px 0 0; white-space: pre-line; }
-  .state { font-weight: 600; }
-  .state-full { color: var(--danger); }
-  .state-applied { color: var(--ok); }
-  .empty { text-align: center; padding: 40px 16px; }
-  .pager { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
-  @media (max-width: 560px) { .event { grid-template-columns: 1fr; } }
-</style>
-{% endblock %}
-
 {% block content %}
-<div class="head">
-  <h1>Upcoming events</h1>
-  <p class="muted">Browse published events and apply. Your application will be pending until the club reviews it.</p>
+<div class="mb-4">
+  <h1 class="h3 mb-1">Upcoming events</h1>
+  <p class="text-body-secondary mb-0">Browse published events and apply. Your application will be pending until the club reviews it.</p>
 </div>
 
-<div class="card">
+<div class="row g-3">
   {% for event in events %}
-    <article class="event">
-      <div>
-        <h2>{{ event.title }}</h2>
-        <div class="meta">
-          <span><a href="{% url 'events:club_profile' event.club.pk %}">{{ event.club.name }}</a></span>
-          <span>{{ event.start_at|date:"d M Y, H:i" }}</span>
-          {% if event.location %}<span>{{ event.location }}</span>{% endif %}
-          <span>{{ event.approved_total }}/{{ event.capacity }} approved</span>
-        </div>
-        {% if event.description %}<p class="description">{{ event.description }}</p>{% endif %}
-      </div>
+    <div class="col-12 col-md-6 col-xl-4">
+      <article class="card h-100 shadow-sm border-0">
+        <div class="card-body d-flex flex-column">
+          <a class="small text-decoration-none mb-1" href="{% url 'events:club_profile' event.club.pk %}">
+            <i class="bi bi-people me-1"></i>{{ event.club.name }}
+          </a>
+          <h2 class="h5 card-title">{{ event.title }}</h2>
+          <div class="event-meta mb-2">
+            <span><i class="bi bi-calendar3 me-1"></i>{{ event.start_at|date:"d M Y, H:i" }}</span>
+            {% if event.location %}<span><i class="bi bi-geo-alt me-1"></i>{{ event.location }}</span>{% endif %}
+            <span><i class="bi bi-person-check me-1"></i>{{ event.approved_total }}/{{ event.capacity }} approved</span>
+          </div>
+          {% if event.description %}<p class="card-text pre-line">{{ event.description }}</p>{% endif %}
 
-      <div>
-        {% if event.my_application_status %}
-          <span class="state state-applied">Applied · {{ event.my_application_status|capfirst }}</span>
-        {% elif event.is_full %}
-          <span class="state state-full">Full</span>
-        {% else %}
-          <form method="post" action="{% url 'events:student_event_apply' event.pk %}">
-            {% csrf_token %}
-            <button class="btn btn-primary" type="submit">Apply</button>
-          </form>
-        {% endif %}
-      </div>
-    </article>
+          <div class="mt-auto pt-2">
+            {% if event.my_application_status %}
+              <span class="badge fs-6 fw-semibold
+                {% if event.my_application_status == 'approved' %}text-bg-success{% elif event.my_application_status == 'rejected' %}text-bg-danger{% else %}text-bg-warning{% endif %}">Applied · {{ event.my_application_status|capfirst }}</span>
+            {% elif event.is_full %}
+              <span class="badge text-bg-danger fs-6 fw-semibold">Full</span>
+            {% else %}
+              <form method="post" action="{% url 'events:student_event_apply' event.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-primary w-100" type="submit">Apply</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    </div>
   {% empty %}
-    <div class="empty">
-      <p class="muted">There are no upcoming published events right now.</p>
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5 text-body-secondary">
+          <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
+          There are no upcoming published events right now.
+        </div>
+      </div>
     </div>
   {% endfor %}
 </div>
 
 {% if is_paginated %}
-  <div class="pager">
-    {% if page_obj.has_previous %}
-      <a class="btn" href="?page={{ page_obj.previous_page_number }}">← Previous</a>
-    {% endif %}
-    <span class="muted" style="align-self:center">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
-    {% if page_obj.has_next %}
-      <a class="btn" href="?page={{ page_obj.next_page_number }}">Next →</a>
-    {% endif %}
-  </div>
+  <nav class="mt-4" aria-label="Pages">
+    <ul class="pagination justify-content-center">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">← Previous</a></li>
+      {% endif %}
+      <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next →</a></li>
+      {% endif %}
+    </ul>
+  </nav>
 {% endif %}
 {% endblock %}

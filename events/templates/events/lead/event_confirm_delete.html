@@ -3,29 +3,41 @@
 {% block title %}Delete event · Eventio{% endblock %}
 
 {% block content %}
-<h1>Delete “{{ event.title }}”?</h1>
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <h1 class="h3 mb-3">Delete “{{ event.title }}”?</h1>
 
-<div class="card" style="max-width:640px">
-  <p class="muted" style="margin-top:0">
-    {{ event.club.name }} · {{ event.start_at|date:"d M Y, H:i" }}{% if event.location %} · {{ event.location }}{% endif %}
-  </p>
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <div class="event-meta mb-3">
+          <span><i class="bi bi-people me-1"></i>{{ event.club.name }}</span>
+          <span><i class="bi bi-calendar3 me-1"></i>{{ event.start_at|date:"d M Y, H:i" }}</span>
+          {% if event.location %}<span><i class="bi bi-geo-alt me-1"></i>{{ event.location }}</span>{% endif %}
+        </div>
 
-  {% if has_applications %}
-    <p>
-      Students have already applied to this event, so it will be <strong>cancelled</strong>, not removed.
-      Students keep a record of it{% if active_applicants %} and <strong>{{ active_applicants }}</strong>
-      applicant(s) will get a notification{% endif %}.
-    </p>
-  {% else %}
-    <p>Nobody has applied yet. The event will be <strong>permanently deleted</strong>.</p>
-  {% endif %}
+        {% if has_applications %}
+          <div class="alert alert-warning mb-0">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            Students have already applied to this event, so it will be <strong>cancelled</strong>, not removed.
+            Students keep a record of it{% if active_applicants %} and <strong>{{ active_applicants }}</strong>
+            applicant(s) will get a notification{% endif %}.
+          </div>
+        {% else %}
+          <div class="alert alert-danger mb-0">
+            <i class="bi bi-trash me-1"></i>
+            Nobody has applied yet. The event will be <strong>permanently deleted</strong>.
+          </div>
+        {% endif %}
 
-  <form method="post" style="display:flex; gap:8px; margin-top:16px">
-    {% csrf_token %}
-    <button class="btn btn-danger" type="submit">
-      {% if has_applications %}Cancel event{% else %}Delete event{% endif %}
-    </button>
-    <a class="btn" href="{% url 'events:lead_event_list' %}">Go back</a>
-  </form>
+        <form method="post" class="d-flex flex-wrap gap-2 mt-4">
+          {% csrf_token %}
+          <button class="btn btn-danger" type="submit">
+            {% if has_applications %}Cancel event{% else %}Delete event{% endif %}
+          </button>
+          <a class="btn btn-outline-secondary" href="{% url 'events:lead_event_list' %}">Go back</a>
+        </form>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}

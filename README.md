@@ -75,7 +75,7 @@ http://127.0.0.1:8000/club/events/ adresine gidip `lead` / `lead12345` ile giri�
 - `events/urls.py`, `events/templates/events/...`
 - `events/test_club_lead_events.py`: 32 test (`python manage.py test events`)
 
-> `accounts/` altındaki giriş sayfası (`registration/login.html`) sadece test içindir. Giriş görevi birleşince onunla değiştirilmeli.
+> Giriş ve kayıt sayfaları `accounts` uygulamasındadır (`/login/`, `/register/`).
 
 ## Öğrenci: etkinliğe başvurma
 
@@ -112,3 +112,17 @@ dönem başlayana kadar askıya alınabilir. Render free dosya sistemi kalıcı 
 buraya yüklenen logo veya diğer medya dosyaları yeniden başlatma/deploy sonrası
 kaybolabilir. Ayrıntılar için [Render Free](https://render.com/docs/free) ve
 [Neon plan sınırları](https://neon.com/docs/introduction/plans) sayfalarına bakın.
+
+## Arayüz (US13)
+
+Tüm ana sayfalar ortak `events/templates/events/base.html` şablonunu ve
+Bootstrap 5.3.9 + Bootstrap Icons 1.13.2'yi kullanır (jsDelivr CDN, SRI
+kontrollü). Sayfalar telefonda da okunur; dar ekranda üst menü açılır menüye
+dönüşür. Davranışta değişiklik yoktur: URL'ler, form alanları ve kurallar aynıdır.
+
+- Yeni sayfa eklerken `{% extends "events/base.html" %}` kullanın.
+- Form alanı için: `{% include "events/includes/field.html" %}` (döngü içinde
+  `field` değişkeniyle) ya da tek widget için `{% load ui %}{{ form.alan|bs }}`.
+- Uyarı mesajları (`messages`) otomatik olarak Bootstrap alert olarak görünür.
+
+Testler: `events/test_ui_layout.py`.
