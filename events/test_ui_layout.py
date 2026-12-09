@@ -97,3 +97,65 @@ class SharedLayoutTests(TestCase):
         )
         response = self.client.get(reverse("events:lead_event_edit", args=[old.pk]), follow=True)
         self.assertContains(response, "alert alert-danger")
+
+
+class TesterNotesTests(TestCase):
+    """Notes added to US13: 403 page with a way back and 'places left' text."""
+
+    @classmethod
+    def setUpTestData(cls):
+        manager = User.objects.create_user("manager", password="pass12345")
+        cls.lead = User.objects.create_user("lead", password="pass12345", role=User.Role.CLUB_ADMIN)
+        cls.lead_without_club = User.objects.create_user(
+            "nolead", password="pass12345", role=User.Role.CLUB_ADMIN
+        )
+        cls.student = User.objects.create_user("student", password="pass12345")
+        cls.other = User.objects.create_user("other", password="pass12345")
+        cls.club = Club.objects.create(name="Software Club", created_by=manager)
+        ClubMembership.objects.create(club=cls.club, user=cls.lead, role=ClubMembership.Role.LEAD)
+
+    def make_event(self, title, capacity, approved=0):
+        start = timezone.now() + timedelta(days=5)
+        event = Event.objects.create(
+            club=self.club, title=title, start_at=start, end_at=start + timedelta(hours=2),
+            capacity=capacity, status=Event.Status.PUBLISHED, created_by=self.lead,
+        )
+        for i in range(approved):
+            student = User.objects.create_user(f"{title}-{i}", password="pass12345")
+            Application.objects.create(event=event, student=student, status=Application.Status.APPROVED)
+        return event
+
+    def test_student_sees_places_left_instead_of_approved_count(self):
+        self.make_event("Five", capacity=5)
+        self.make_event("One", capacity=3, approved=2)
+        self.make_event("Full", capacity=2, approved=2)
+        self.client.force_login(self.student)
+        response = self.client.get(reverse("events:student_event_list"))
+        self.assertContains(response, "5 places left")
+        self.assertContains(response, "1 place left")
+        self.assertContains(response, "No places left")
+        self.assertNotContains(response, "approved</span>")
+
+    def test_403_page_uses_layout_and_links_student_back(self):
+        self.client.force_login(self.student)
+        response = self.client.get(reverse("events:lead_event_list"))
+        self.assertEqual(response.status_code, 403)
+        self.assertTemplateUsed(response, "403.html")
+        self.assertTemplateUsed(response, "events/base.html")
+        self.assertContains(response, "Only club leads can manage events.", status_code=403)
+        self.assertContains(
+            response, f'href="{reverse("events:student_event_list")}"', status_code=403
+        )
+
+    def test_403_page_for_lead_without_club_explains_and_links_home(self):
+        self.client.force_login(self.lead_without_club)
+        response = self.client.get(reverse("events:lead_event_create"))
+        self.assertEqual(response.status_code, 403)
+        self.assertContains(response, "Lead</strong> membership", status_code=403)
+        self.assertContains(response, f'href="{reverse("account_home")}"', status_code=403)
+
+    def test_403_page_for_lead_on_student_page(self):
+        self.client.force_login(self.lead)
+        response = self.client.get(reverse("events:student_event_list"))
+        self.assertEqual(response.status_code, 403)
+        self.assertContains(response, "Only students can apply for events.", status_code=403)

@@ -124,5 +124,8 @@ dönüşür. Davranışta değişiklik yoktur: URL'ler, form alanları ve kurall
 - Form alanı için: `{% include "events/includes/field.html" %}` (döngü içinde
   `field` değişkeniyle) ya da tek widget için `{% load ui %}{{ form.alan|bs }}`.
 - Uyarı mesajları (`messages`) otomatik olarak Bootstrap alert olarak görünür.
+- Yetkisiz sayfalarda ortak tasarımlı bir 403 sayfası (`events/templates/403.html`)
+  çıkar; kullanıcıyı rolüne uygun sayfaya geri götüren bir bağlantı içerir.
+- Öğrenci etkinlik listesinde kontenjan "X places left" olarak gösterilir.
 
 Testler: `events/test_ui_layout.py`.

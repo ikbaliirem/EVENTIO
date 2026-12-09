@@ -20,7 +20,11 @@
           <div class="event-meta mb-2">
             <span><i class="bi bi-calendar3 me-1"></i>{{ event.start_at|date:"d M Y, H:i" }}</span>
             {% if event.location %}<span><i class="bi bi-geo-alt me-1"></i>{{ event.location }}</span>{% endif %}
-            <span><i class="bi bi-person-check me-1"></i>{{ event.approved_total }}/{{ event.capacity }} approved</span>
+            {% if event.places_left %}
+              <span><i class="bi bi-person-check me-1"></i>{{ event.places_left }} place{{ event.places_left|pluralize }} left</span>
+            {% else %}
+              <span class="text-danger"><i class="bi bi-person-x me-1"></i>No places left</span>
+            {% endif %}
           </div>
           {% if event.description %}<p class="card-text pre-line">{{ event.description }}</p>{% endif %}
 
