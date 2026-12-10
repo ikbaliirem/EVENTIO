@@ -190,3 +190,6 @@ MAILERS = {
         ),
     },
 }
+
+# Sender address only; no passwords or credentials are kept in the code.
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Eventio <no-reply@eventio.invalid>")

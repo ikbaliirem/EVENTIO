@@ -92,6 +92,29 @@ onaylanmış kendi başvurularını iptal edebilir. İptal edilen başvuru geçm
 görünür; onaylı bir başvurunun iptali yeri yeniden açar. Öğrenci, etkinlik
 kapasitesi uygunsa etkinlikler sayfasından yeniden başvurabilir.
 
+## Başvuru sonucu e-postası (US9)
+
+Kulüp yöneticisi bir başvuruyu onayladığında veya reddettiğinde öğrenciye
+e-posta gönderilir. Admin panelinden başvuru durumu `Approved` / `Rejected`
+yapıldığında da aynı e-posta gider.
+
+- E-posta, karar veritabanına kaydedildikten sonra gönderilir
+  (`transaction.on_commit`). Kapasite dolu olduğu için reddedilen bir onay
+  denemesinde e-posta gitmez.
+- Reddedilen başvurularda yöneticinin yazdığı sebep e-postaya eklenir.
+- E-posta adresi olmayan öğrenciye e-posta gönderilmez; karar yine kaydedilir ve
+  log'a uyarı düşülür. E-posta gönderilemezse de karar geri alınmaz.
+- Demo için **console** e-posta altyapısı kullanılır: yerelde e-postalar
+  `runserver` terminaline, Render'da servis log'larına yazılır. Gerçek bir
+  e-posta hesabı veya şifre gerekmez; kodda ya da repoda hiçbir e-posta şifresi
+  yoktur. Gönderen adresi `DEFAULT_FROM_EMAIL` ortam değişkeniyle değiştirilebilir.
+
+Deneme: `python manage.py seed_lead_demo` ile oluşan öğrencilerin e-posta
+adresleri vardır. `lead` ile girip bir etkinliğin **Applications** sayfasından
+bekleyen başvuruya karar verin; e-posta terminalde görünür.
+
+Kod: `events/emails.py`, testler: `events/test_application_emails.py`.
+
 ## Ücretsiz deneme yayını (Render + Neon)
 
 Bu yapılandırma, Render'ın ücretsiz Python web hizmetini ve Neon'ın ücretsiz

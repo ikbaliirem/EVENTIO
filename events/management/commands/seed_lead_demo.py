@@ -39,7 +39,11 @@ class Command(BaseCommand):
         students = []
         for i in (1, 2, 3):
             student, made = User.objects.get_or_create(
-                username=f"student{i}", defaults={"student_number": f"2302080{i:02d}"}
+                username=f"student{i}",
+                defaults={
+                    "student_number": f"2302080{i:02d}",
+                    "email": f"student{i}@example.com",
+                },
             )
             if made:
                 student.set_password("student12345")
@@ -78,5 +82,5 @@ class Command(BaseCommand):
                     )
 
         self.stdout.write(self.style.SUCCESS(
-            "Demo ready. Log in at /accounts/login/ as lead / lead12345"
+            "Demo ready. Log in at /login/ as lead / lead12345"
         ))
