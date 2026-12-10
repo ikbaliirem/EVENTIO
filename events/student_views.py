@@ -6,6 +6,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse
 from django.utils import timezone
 from django.views import View
 from django.views.generic import ListView
@@ -51,14 +52,31 @@ class StudentEventListView(StudentRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         events = list(context["events"])
-        application_states = dict(
+        application_rows = (
             Application.objects.filter(
                 student=self.request.user,
                 event_id__in=[event.pk for event in events],
-            ).values_list("event_id", "status")
+            )
+            .order_by("-created_at", "-pk")
+            .values_list("event_id", "status", "pk")
         )
+        latest_applications = {}
+        for event_id, status, application_id in application_rows:
+            latest_applications.setdefault(event_id, (status, application_id))
         for event in events:
-            event.my_application_status = application_states.get(event.pk)
+            application = latest_applications.get(event.pk)
+            event.my_application_status = (
+                application[0]
+                if application and application[0] != Application.Status.CANCELLED
+                else None
+            )
+            event.my_application_id = (
+                application[1]
+                if application
+                and application[0]
+                in (Application.Status.PENDING, Application.Status.APPROVED)
+                else None
+            )
             event.is_full = event.approved_total >= event.capacity
         context["events"] = events
         return context
@@ -78,7 +96,9 @@ class StudentEventApplyView(StudentRequiredMixin, View):
                 messages.error(request, "Applications are closed for this event.")
                 return redirect("events:student_event_list")
 
-            if Application.objects.filter(event=event, student=request.user).exists():
+            if Application.objects.filter(event=event, student=request.user).exclude(
+                status=Application.Status.CANCELLED
+            ).exists():
                 messages.info(request, "You have already applied to this event.")
                 return redirect("events:student_event_list")
 
@@ -105,3 +125,61 @@ class StudentEventApplyView(StudentRequiredMixin, View):
 
         messages.success(request, "Your application was submitted and is pending review.")
         return redirect("events:student_event_list")
+
+
+class StudentApplicationListView(StudentRequiredMixin, ListView):
+    """All applications submitted by the signed-in student."""
+
+    model = Application
+    template_name = "events/student/application_list.html"
+    context_object_name = "applications"
+    paginate_by = 20
+
+    def get_queryset(self):
+        return (
+            Application.objects.filter(student=self.request.user)
+            .select_related("event", "event__club")
+            .order_by("-created_at")
+        )
+
+
+class StudentApplicationCancelView(StudentRequiredMixin, View):
+    """Cancel the current student's pending or approved application."""
+
+    def post(self, request, *args, **kwargs):
+        application_ref = get_object_or_404(
+            Application.objects.filter(student=request.user),
+            pk=kwargs["pk"],
+        )
+        return_to = request.POST.get("return_to")
+        redirect_name = (
+            "events:student_event_list"
+            if return_to == "events"
+            else "events:student_application_list"
+        )
+
+        with transaction.atomic():
+            # Use the event lock shared with application approval so cancelling
+            # an approved place cannot race with another approval.
+            event = get_object_or_404(
+                Event.objects.select_for_update(),
+                pk=application_ref.event_id,
+            )
+            application = get_object_or_404(
+                Application.objects.select_for_update().filter(
+                    event=event,
+                    student=request.user,
+                ),
+                pk=application_ref.pk,
+            )
+            if application.status not in (Application.Status.PENDING, Application.Status.APPROVED):
+                messages.error(request, "Only pending or approved applications can be cancelled.")
+            else:
+                application.status = Application.Status.CANCELLED
+                application.save(update_fields=("status", "updated_at"))
+                messages.success(
+                    request,
+                    "Your application was cancelled. You can apply again if there is capacity.",
+                )
+
+        return redirect(reverse(redirect_name))

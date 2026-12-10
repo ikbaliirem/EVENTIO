@@ -121,6 +121,7 @@ class Application(models.Model):
         PENDING = "pending", "Pending"
         APPROVED = "approved", "Approved"
         REJECTED = "rejected", "Rejected"
+        CANCELLED = "cancelled", "Cancelled"
 
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="applications")
     student = models.ForeignKey(User, on_delete=models.CASCADE, related_name="applications")
@@ -141,6 +142,7 @@ class Application(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["event", "student"],
+                condition=~models.Q(status="cancelled"),
                 name="unique_application_per_student",
             ),
         ]
