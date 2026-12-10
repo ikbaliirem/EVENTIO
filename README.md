@@ -26,7 +26,7 @@ python manage.py runserver
 | `Club` | Kulüp profili. Hesabı sistem yöneticisi açar (`created_by`). |
 | `ClubMembership` | Kullanıcıyı bir kulübe bağlar. `lead` etkinlik ve duyuru yönetir. |
 | `Event` | Başlık, açıklama, yer, başlangıç/bitiş, kontenjan, durum. Geçmiş etkinlikler silinmez; `completed` arşivdir. |
-| `Application` | Öğrenci başvurusu. Durum: bekliyor, onay, red. Onaylı satırlar katılımcı listesidir. Aynı öğrenci aynı etkinliğe bir kez başvurur. |
+| `Application` | Öğrenci başvurusu. Durum: bekliyor, onay, red veya iptal. Onaylı satırlar katılımcı listesidir. Öğrenci bekleyen/onaylı başvurusunu iptal edip kontenjan varsa yeniden başvurabilir. |
 | `Announcement` | Kulüp duyurusu. İsteğe bağlı olarak bir etkinliğe bağlıdır. |
 | `Notification` | Başvuru sonucu veya duyuru bildirimi. |
 
@@ -81,8 +81,16 @@ http://127.0.0.1:8000/club/events/ adresine gidip `lead` / `lead12345` ile giri�
 
 Öğrenciler oturum açtıktan sonra `/events/` adresinden yaklaşan, yayındaki
 etkinlikleri görür. **Apply** ile gönderilen başvuru `pending` durumunda
-kaydedilir. Aynı öğrenci aynı etkinliğe tekrar başvuramaz; onaylı başvuru sayısı
-kontenjana ulaştıysa yeni başvuru alınmaz.
+kaydedilir. Aktif veya reddedilmiş bir başvuru varken aynı öğrenci tekrar
+başvuramaz. Öğrenci kendi bekleyen/onaylanmış başvurusunu iptal ettikten sonra,
+onaylı başvuru sayısı kontenjanın altındaysa yeniden başvurabilir.
+
+## Öğrenci: başvuruyu iptal etme
+
+Öğrenciler `/events/` veya `/my-applications/` sayfalarından bekleyen ya da
+onaylanmış kendi başvurularını iptal edebilir. İptal edilen başvuru geçmişte
+görünür; onaylı bir başvurunun iptali yeri yeniden açar. Öğrenci, etkinlik
+kapasitesi uygunsa etkinlikler sayfasından yeniden başvurabilir.
 
 ## Ücretsiz deneme yayını (Render + Neon)
 

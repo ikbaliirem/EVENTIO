@@ -44,6 +44,13 @@
       <div>
         {% if event.my_application_status %}
           <span class="state state-applied">Applied · {{ event.my_application_status|capfirst }}</span>
+          {% if event.my_application_id %}
+            <form method="post" action="{% url 'events:student_application_cancel' event.my_application_id %}">
+              {% csrf_token %}
+              <input type="hidden" name="return_to" value="events">
+              <button class="btn btn-danger" type="submit">Cancel application</button>
+            </form>
+          {% endif %}
         {% elif event.is_full %}
           <span class="state state-full">Full</span>
         {% else %}

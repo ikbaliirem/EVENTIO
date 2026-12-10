@@ -22,6 +22,12 @@ urlpatterns = [
         student_views.StudentEventApplyView.as_view(),
         name="student_event_apply",
     ),
+    path("my-applications/", student_views.StudentApplicationListView.as_view(), name="student_application_list"),
+    path(
+        "applications/<int:pk>/cancel/",
+        student_views.StudentApplicationCancelView.as_view(),
+        name="student_application_cancel",
+    ),
     # Club lead: manage the club's events
     path("club/events/", lead_views.LeadEventListView.as_view(), name="lead_event_list"),
     path("club/events/new/", lead_views.LeadEventCreateView.as_view(), name="lead_event_create"),

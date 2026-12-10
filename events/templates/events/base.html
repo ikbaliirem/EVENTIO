@@ -48,6 +48,7 @@
         {% if user.is_authenticated %}
           {% if user.role == 'student' %}
             <a href="{% url 'events:student_event_list' %}">Find events</a>
+            <a href="{% url 'events:student_application_list' %}">My applications</a>
           {% else %}
             <a href="{% url 'events:lead_event_list' %}">My club events</a>
           {% endif %}
