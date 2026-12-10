@@ -32,6 +32,13 @@
             {% if event.my_application_status %}
               <span class="badge fs-6 fw-semibold
                 {% if event.my_application_status == 'approved' %}text-bg-success{% elif event.my_application_status == 'rejected' %}text-bg-danger{% else %}text-bg-warning{% endif %}">Applied · {{ event.my_application_status|capfirst }}</span>
+              {% if event.my_application_id %}
+                <form class="mt-2" method="post" action="{% url 'events:student_application_cancel' event.my_application_id %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="return_to" value="events">
+                  <button class="btn btn-danger w-100" type="submit">Cancel application</button>
+                </form>
+              {% endif %}
             {% elif event.is_full %}
               <span class="badge text-bg-danger fs-6 fw-semibold">Full</span>
             {% else %}
@@ -40,6 +47,7 @@
                 <button class="btn btn-primary w-100" type="submit">Apply</button>
               </form>
             {% endif %}
+          </div>
           </div>
         </div>
       </article>

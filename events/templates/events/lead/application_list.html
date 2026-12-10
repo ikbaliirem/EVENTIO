@@ -49,10 +49,12 @@
               <button class="btn btn-primary w-100" type="submit">Save decision</button>
             </div>
           </form>
-        {% else %}
+        {% elif application.status != "cancelled" %}
           <div class="small text-body-secondary mt-2">
             Reviewed{% if application.reviewed_by %} by {{ application.reviewed_by.get_full_name|default:application.reviewed_by.username }}{% endif %}
           </div>
+        {% else %}
+          <div class="small text-body-secondary mt-2">Cancelled by student</div>
         {% endif %}
       </article>
     {% empty %}
