@@ -2,53 +2,42 @@
 
 {% block title %}{{ club.name }} · Eventio{% endblock %}
 
-{% block extra_head %}
-<style>
-  .profile-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
-  .profile-head h1 { margin-bottom: 8px; }
-  .club-description { white-space: pre-line; margin: 0; }
-  .events-title { margin: 24px 0 12px; }
-  .event { padding: 16px; border-bottom: 1px solid var(--line); }
-  .event:last-child { border-bottom: none; }
-  .event h3 { margin: 0 0 6px; font-size: 17px; }
-  .meta { color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; }
-  .event-description { margin: 8px 0 0; white-space: pre-line; }
-  .empty { text-align: center; padding: 32px 16px; }
-</style>
-{% endblock %}
-
 {% block content %}
-<section class="card" aria-labelledby="club-name">
-  <div class="profile-head">
-    <div>
-      <h1 id="club-name">{{ club.name }}</h1>
-      {% if club.description %}
-        <p class="club-description">{{ club.description }}</p>
-      {% else %}
-        <p class="muted">This club has not added a description yet.</p>
+<section class="card shadow-sm border-0 mb-4" aria-labelledby="club-name">
+  <div class="card-body p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <h1 class="h3 mb-2" id="club-name">{{ club.name }}</h1>
+        {% if club.description %}
+          <p class="pre-line mb-0">{{ club.description }}</p>
+        {% else %}
+          <p class="text-body-secondary mb-0">This club has not added a description yet.</p>
+        {% endif %}
+      </div>
+      {% if can_edit_description %}
+        <a class="btn btn-outline-secondary" href="{% url 'events:club_profile_edit' club.pk %}"><i class="bi bi-pencil me-1"></i>Edit description</a>
       {% endif %}
     </div>
-    {% if can_edit_description %}
-      <a class="btn" href="{% url 'events:club_profile_edit' club.pk %}">Edit description</a>
-    {% endif %}
   </div>
 </section>
 
-<h2 class="events-title">Published events</h2>
-<section class="card" aria-label="Published events">
-  {% for event in events %}
-    <article class="event">
-      <h3>{{ event.title }}</h3>
-      <div class="meta">
-        <span>📅 {{ event.start_at|date:"d M Y, H:i" }} – {{ event.end_at|date:"H:i" }}</span>
-        {% if event.location %}<span>📍 {{ event.location }}</span>{% endif %}
+<h2 class="h5 mb-3">Published events</h2>
+<section class="card shadow-sm border-0" aria-label="Published events">
+  <div class="list-group list-group-flush rounded">
+    {% for event in events %}
+      <article class="list-group-item">
+        <h3 class="h6 mb-1">{{ event.title }}</h3>
+        <div class="event-meta">
+          <span><i class="bi bi-calendar3 me-1"></i>{{ event.start_at|date:"d M Y, H:i" }} – {{ event.end_at|date:"H:i" }}</span>
+          {% if event.location %}<span><i class="bi bi-geo-alt me-1"></i>{{ event.location }}</span>{% endif %}
+        </div>
+        {% if event.description %}<p class="pre-line mt-2 mb-0">{{ event.description }}</p>{% endif %}
+      </article>
+    {% empty %}
+      <div class="list-group-item text-center py-5 text-body-secondary">
+        There are no published events for this club yet.
       </div>
-      {% if event.description %}<p class="event-description">{{ event.description }}</p>{% endif %}
-    </article>
-  {% empty %}
-    <div class="empty">
-      <p class="muted">There are no published events for this club yet.</p>
-    </div>
-  {% endfor %}
+    {% endfor %}
+  </div>
 </section>
 {% endblock %}

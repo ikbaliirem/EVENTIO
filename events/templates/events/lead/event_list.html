@@ -2,106 +2,92 @@
 
 {% block title %}My club events · Eventio{% endblock %}
 
-{% block extra_head %}
-<style>
-  .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-  .head h1 { margin: 0; }
-  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-  .club-profiles { display: flex; gap: 8px; flex-wrap: wrap; margin: -4px 0 16px; }
-  .filters select { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
-  .event { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center;
-           padding: 14px 16px; border-bottom: 1px solid var(--line); }
-  .event:last-child { border-bottom: none; }
-  .event h2 { font-size: 16px; margin: 0 0 4px; }
-  .meta { font-size: 13px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
-  .badge { font-size: 12px; padding: 2px 8px; border-radius: 99px; font-weight: 600; vertical-align: middle; }
-  .badge-draft { background: #eef0f4; color: #475467; }
-  .badge-published { background: #e6f4ea; color: #1e7b34; }
-  .badge-cancelled { background: #fdecea; color: #b42318; }
-  .badge-completed { background: #e8eefc; color: #3346d3; }
-  .actions { display: flex; gap: 8px; }
-  .empty { text-align: center; padding: 40px 16px; }
-  .list { padding: 0; }
-  .pager { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
-  @media (max-width: 560px) { .event { grid-template-columns: 1fr; } }
-</style>
-{% endblock %}
-
 {% block content %}
-<div class="head">
-  <h1>My club events</h1>
-  <a class="btn btn-primary" href="{% url 'events:lead_event_create' %}">+ Create event</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">My club events</h1>
+  <a class="btn btn-primary" href="{% url 'events:lead_event_create' %}"><i class="bi bi-plus-lg me-1"></i>Create event</a>
 </div>
 
-<div class="club-profiles" aria-label="Club profiles">
+<div class="d-flex flex-wrap gap-2 mb-3" aria-label="Club profiles">
   {% for club in clubs %}
-    <a class="btn" href="{% url 'events:club_profile' club.pk %}">{{ club.name }} profile</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'events:club_profile' club.pk %}"><i class="bi bi-people me-1"></i>{{ club.name }} profile</a>
   {% endfor %}
 </div>
 
-<form class="filters" method="get">
+<form class="row g-2 mb-3" method="get">
   {% if clubs|length > 1 %}
-    <select name="club" onchange="this.form.submit()" aria-label="Club">
-      <option value="">All clubs</option>
-      {% for club in clubs %}
-        <option value="{{ club.pk }}" {% if selected_club == club.pk|stringformat:"s" %}selected{% endif %}>{{ club.name }}</option>
+    <div class="col-12 col-sm-auto">
+      <select class="form-select" name="club" onchange="this.form.submit()" aria-label="Club">
+        <option value="">All clubs</option>
+        {% for club in clubs %}
+          <option value="{{ club.pk }}" {% if selected_club == club.pk|stringformat:"s" %}selected{% endif %}>{{ club.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  {% endif %}
+  <div class="col-12 col-sm-auto">
+    <select class="form-select" name="status" onchange="this.form.submit()" aria-label="Status">
+      <option value="">All statuses</option>
+      {% for value, label in statuses %}
+        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
       {% endfor %}
     </select>
-  {% endif %}
-  <select name="status" onchange="this.form.submit()" aria-label="Status">
-    <option value="">All statuses</option>
-    {% for value, label in statuses %}
-      <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
-    {% endfor %}
-  </select>
-  <noscript><button class="btn" type="submit">Filter</button></noscript>
+  </div>
+  <noscript><div class="col-auto"><button class="btn btn-outline-secondary" type="submit">Filter</button></div></noscript>
 </form>
 
-<div class="card list">
-  {% for event in events %}
-    <div class="event">
-      <div>
-        <h2>
-          {{ event.title }}
-          <span class="badge badge-{{ event.status }}">{{ event.get_status_display }}</span>
-        </h2>
-        <div class="meta">
-          <span>📅 {{ event.start_at|date:"d M Y, H:i" }} – {{ event.end_at|date:"H:i" }}</span>
-          {% if event.location %}<span>📍 {{ event.location }}</span>{% endif %}
-          <span>👥 {{ event.approved_total }}/{{ event.capacity }} approved</span>
-          {% if event.pending_total %}<span>⏳ {{ event.pending_total }} pending</span>{% endif %}
-          <span>🏷 <a href="{% url 'events:club_profile' event.club.pk %}">{{ event.club.name }}</a></span>
+<div class="card shadow-sm border-0">
+  <div class="list-group list-group-flush rounded">
+    {% for event in events %}
+      <div class="list-group-item">
+        <div class="row g-3 align-items-center">
+          <div class="col-12 col-lg">
+            <h2 class="h6 mb-1">
+              {{ event.title }}
+              <span class="badge rounded-pill align-middle ms-1
+                {% if event.status == 'published' %}text-bg-success{% elif event.status == 'cancelled' %}text-bg-danger{% elif event.status == 'completed' %}text-bg-primary{% else %}text-bg-secondary{% endif %}">{{ event.get_status_display }}</span>
+            </h2>
+            <div class="event-meta">
+              <span><i class="bi bi-calendar3 me-1"></i>{{ event.start_at|date:"d M Y, H:i" }} – {{ event.end_at|date:"H:i" }}</span>
+              {% if event.location %}<span><i class="bi bi-geo-alt me-1"></i>{{ event.location }}</span>{% endif %}
+              <span><i class="bi bi-person-check me-1"></i>{{ event.approved_total }}/{{ event.capacity }} approved</span>
+              {% if event.pending_total %}<span><i class="bi bi-hourglass-split me-1"></i>{{ event.pending_total }} pending</span>{% endif %}
+              <span><i class="bi bi-tag me-1"></i><a href="{% url 'events:club_profile' event.club.pk %}">{{ event.club.name }}</a></span>
+            </div>
+          </div>
+          <div class="col-12 col-lg-auto d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-primary btn-sm" href="{% url 'events:lead_application_list' event.pk %}">
+              Applications ({{ event.pending_total }} pending)
+            </a>
+            {% if event.is_locked %}
+              <span class="text-body-secondary small align-self-center">Read only</span>
+            {% else %}
+              <a class="btn btn-outline-secondary btn-sm" href="{% url 'events:lead_event_edit' event.pk %}"><i class="bi bi-pencil me-1"></i>Edit</a>
+              <a class="btn btn-outline-danger btn-sm" href="{% url 'events:lead_event_delete' event.pk %}"><i class="bi bi-trash me-1"></i>Delete</a>
+            {% endif %}
+          </div>
         </div>
       </div>
-      <div class="actions">
-        <a class="btn" href="{% url 'events:lead_application_list' event.pk %}">
-          Applications ({{ event.pending_total }} pending)
-        </a>
-        {% if event.is_locked %}
-          <span class="muted">Read only</span>
-        {% else %}
-          <a class="btn" href="{% url 'events:lead_event_edit' event.pk %}">Edit</a>
-          <a class="btn" href="{% url 'events:lead_event_delete' event.pk %}">Delete</a>
-        {% endif %}
+    {% empty %}
+      <div class="list-group-item text-center py-5">
+        <p class="text-body-secondary">No events yet.</p>
+        <a class="btn btn-primary" href="{% url 'events:lead_event_create' %}">Create your first event</a>
       </div>
-    </div>
-  {% empty %}
-    <div class="empty">
-      <p class="muted">No events yet.</p>
-      <a class="btn btn-primary" href="{% url 'events:lead_event_create' %}">Create your first event</a>
-    </div>
-  {% endfor %}
+    {% endfor %}
+  </div>
 </div>
 
 {% if is_paginated %}
-  <div class="pager">
-    {% if page_obj.has_previous %}
-      <a class="btn" href="?page={{ page_obj.previous_page_number }}&club={{ selected_club|urlencode }}&status={{ selected_status|urlencode }}">← Previous</a>
-    {% endif %}
-    <span class="muted" style="align-self:center">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
-    {% if page_obj.has_next %}
-      <a class="btn" href="?page={{ page_obj.next_page_number }}&club={{ selected_club|urlencode }}&status={{ selected_status|urlencode }}">Next →</a>
-    {% endif %}
-  </div>
+  <nav class="mt-4" aria-label="Pages">
+    <ul class="pagination justify-content-center">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&club={{ selected_club|urlencode }}&status={{ selected_status|urlencode }}">← Previous</a></li>
+      {% endif %}
+      <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&club={{ selected_club|urlencode }}&status={{ selected_status|urlencode }}">Next →</a></li>
+      {% endif %}
+    </ul>
+  </nav>
 {% endif %}
 {% endblock %}

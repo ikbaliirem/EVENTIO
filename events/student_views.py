@@ -78,6 +78,7 @@ class StudentEventListView(StudentRequiredMixin, ListView):
                 else None
             )
             event.is_full = event.approved_total >= event.capacity
+            event.places_left = max(event.capacity - event.approved_total, 0)
         context["events"] = events
         return context
 

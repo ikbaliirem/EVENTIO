@@ -2,31 +2,26 @@
 
 {% block title %}Edit {{ club.name }} · Eventio{% endblock %}
 
-{% block extra_head %}
-<style>
-  .profile-form label { display: block; font-weight: 600; margin-bottom: 6px; }
-  .profile-form textarea { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px;
-                           font: inherit; resize: vertical; }
-  .field-errors { color: var(--danger); margin-top: 6px; }
-</style>
-{% endblock %}
-
 {% block content %}
-<div class="head">
-  <h1>Edit {{ club.name }} profile</h1>
-  <a class="btn" href="{% url 'events:club_profile' club.pk %}">Back to profile</a>
-</div>
-
-<form class="card profile-form" method="post">
-  {% csrf_token %}
-  {% for field in form %}
-    <div style="margin-bottom: 16px">
-      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-      {{ field }}
-      {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h1 class="h3 mb-0">Edit {{ club.name }} profile</h1>
+      <a class="btn btn-outline-secondary" href="{% url 'events:club_profile' club.pk %}"><i class="bi bi-arrow-left me-1"></i>Back to profile</a>
     </div>
-  {% endfor %}
-  {% if form.non_field_errors %}<div class="field-errors">{{ form.non_field_errors }}</div>{% endif %}
-  <button class="btn btn-primary" type="submit">Save description</button>
-</form>
+
+    <form class="card shadow-sm border-0" method="post">
+      <div class="card-body p-4">
+        {% csrf_token %}
+        {% for error in form.non_field_errors %}
+          <div class="alert alert-danger py-2">{{ error }}</div>
+        {% endfor %}
+        {% for field in form %}
+          {% include "events/includes/field.html" %}
+        {% endfor %}
+        <button class="btn btn-primary" type="submit">Save description</button>
+      </div>
+    </form>
+  </div>
+</div>
 {% endblock %}

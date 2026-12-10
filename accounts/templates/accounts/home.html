@@ -1,15 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Eventio - Home</title>
-</head>
-<body>
-  <h1>Welcome, {{ user.get_full_name|default:user.username }}</h1>
-  <p>Your role: {{ user.get_role_display }}</p>
-  <form method="post" action="{% url 'logout' %}">
-    {% csrf_token %}
-    <button type="submit">Log out</button>
-  </form>
-</body>
-</html>
+{% extends "events/base.html" %}
+
+{% block title %}Home · Eventio{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0">
+  <div class="card-body p-4">
+    <h1 class="h3">Welcome, {{ user.get_full_name|default:user.username }}</h1>
+    <p class="text-body-secondary mb-0">Your role: {{ user.get_role_display }}</p>
+  </div>
+</div>
+{% endblock %}

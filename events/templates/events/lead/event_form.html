@@ -1,60 +1,61 @@
 {% extends "events/base.html" %}
+{% load ui %}
 
 {% block title %}{% if object %}Edit event{% else %}Create event{% endif %} · Eventio{% endblock %}
 
-{% block extra_head %}
-<style>
-  form.card { max-width: 640px; }
-  .field { margin-bottom: 16px; }
-  .field label { display: block; font-weight: 600; margin-bottom: 6px; }
-  .field input, .field textarea, .field select {
-    width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff;
-  }
-  .field input:focus, .field textarea:focus, .field select:focus { outline: 2px solid #c7cdf6; border-color: var(--primary); }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .errorlist { list-style: none; padding: 0; margin: 6px 0 0; color: var(--danger); font-size: 13px; }
-  .field.has-error input, .field.has-error textarea, .field.has-error select { border-color: var(--danger); }
-  .help { font-size: 13px; color: var(--muted); margin-top: 4px; }
-  .buttons { display: flex; gap: 8px; margin-top: 8px; }
-  .club-note { margin: -4px 0 16px; }
-  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
-</style>
-{% endblock %}
-
 {% block content %}
-<h1>{% if object %}Edit “{{ object.title }}”{% else %}Create event{% endif %}</h1>
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'events:lead_event_list' %}">My club events</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{% if object %}Edit{% else %}Create{% endif %}</li>
+      </ol>
+    </nav>
+    <h1 class="h3 mb-3">{% if object %}Edit “{{ object.title }}”{% else %}Create event{% endif %}</h1>
 
-<form class="card" method="post" novalidate>
-  {% csrf_token %}
+    <form class="card shadow-sm border-0" method="post" novalidate>
+      <div class="card-body p-4">
+        {% csrf_token %}
 
-  {% if form.non_field_errors %}
-    <ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>
-  {% endif %}
+        {% for error in form.non_field_errors %}
+          <div class="alert alert-danger py-2">{{ error }}</div>
+        {% endfor %}
 
-  {% for hidden in form.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+        {% for hidden in form.hidden_fields %}
+          {{ hidden }}
+          {% for error in hidden.errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
+        {% endfor %}
 
-  {% if object %}
-    <p class="muted club-note">Club: <strong>{{ object.club.name }}</strong></p>
-  {% elif form.club.is_hidden %}
-    <p class="muted club-note">Club: <strong>{{ form.fields.club.initial.name }}</strong></p>
-  {% endif %}
+        {% if object %}
+          <p class="text-body-secondary">Club: <strong>{{ object.club.name }}</strong></p>
+        {% elif form.club.is_hidden %}
+          <p class="text-body-secondary">Club: <strong>{{ form.fields.club.initial.name }}</strong></p>
+        {% endif %}
 
-  {% for field in form.visible_fields %}
-    {% if field.name == "start_at" %}<div class="row">{% endif %}
-    <div class="field{% if field.errors %} has-error{% endif %}">
-      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-      {{ field }}
-      {% if field.name == "capacity" and object %}
-        <div class="help">Approved so far: {{ object.approved_count }}</div>
-      {% endif %}
-      {{ field.errors }}
-    </div>
-    {% if field.name == "end_at" %}</div>{% endif %}
-  {% endfor %}
+        <div class="row">
+          {% for field in form.visible_fields %}
+            <div class="{% if field.name == 'start_at' or field.name == 'end_at' or field.name == 'capacity' or field.name == 'status' %}col-sm-6{% else %}col-12{% endif %}">
+              {% if field.name == "capacity" %}
+                <div class="mb-3">
+                  <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field|bs }}
+                  {% if object %}<div class="form-text">Approved so far: {{ object.approved_count }}</div>{% endif %}
+                  {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+              {% else %}
+                {% include "events/includes/field.html" %}
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
 
-  <div class="buttons">
-    <button class="btn btn-primary" type="submit">{% if object %}Save changes{% else %}Create event{% endif %}</button>
-    <a class="btn" href="{% url 'events:lead_event_list' %}">Cancel</a>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <button class="btn btn-primary" type="submit">{% if object %}Save changes{% else %}Create event{% endif %}</button>
+          <a class="btn btn-outline-secondary" href="{% url 'events:lead_event_list' %}">Cancel</a>
+        </div>
+      </div>
+    </form>
   </div>
-</form>
+</div>
 {% endblock %}
