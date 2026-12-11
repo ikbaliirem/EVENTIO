@@ -2,74 +2,73 @@
 
 {% block title %}My applications · Eventio{% endblock %}
 
-{% block extra_head %}
-<style>
-  .head { display: flex; justify-content: space-between; align-items: start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-  .head h1 { margin-bottom: 4px; }
-  .application { display: flex; justify-content: space-between; align-items: center; gap: 16px;
-                 padding: 16px; border-bottom: 1px solid var(--line); }
-  .application:last-child { border-bottom: none; }
-  .application h2 { font-size: 17px; margin: 0 0 4px; }
-  .meta { color: var(--muted); font-size: 13px; }
-  .status { display: inline-block; margin-bottom: 8px; font-weight: 600; }
-  .empty { text-align: center; padding: 36px 16px; }
-  @media (max-width: 560px) { .application { align-items: start; flex-direction: column; } }
-</style>
-{% endblock %}
-
 {% block content %}
-<div class="head">
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
   <div>
-    <h1>My applications</h1>
-    <p class="muted">Review your application status or cancel a pending or approved application.</p>
+    <h1 class="h3 mb-1">My applications</h1>
+    <p class="text-body-secondary mb-0">Track the status of your applications or cancel a pending or approved one.</p>
   </div>
-  <a class="btn" href="{% url 'events:student_event_list' %}">Find events</a>
+  <a class="btn btn-outline-primary" href="{% url 'events:student_event_list' %}"><i class="bi bi-search me-1"></i>Find events</a>
 </div>
 
-<section class="card" aria-label="My applications">
-  {% for application in applications %}
-    <article class="application">
-      <div>
-        <h2>{{ application.event.title }}</h2>
-        <div class="meta">
-          <a href="{% url 'events:club_profile' application.event.club.pk %}">{{ application.event.club.name }}</a>
-          · {{ application.event.start_at|date:"d M Y, H:i" }}
-          · Applied {{ application.created_at|date:"d M Y, H:i" }}
-        </div>
-        {% if application.rejection_reason %}
-          <div class="meta">Reason: {{ application.rejection_reason }}</div>
-        {% endif %}
-      </div>
-      <div>
-        <div class="status">{{ application.get_status_display }}</div>
-        {% if application.status == "pending" or application.status == "approved" %}
-          <form method="post" action="{% url 'events:student_application_cancel' application.pk %}">
-            {% csrf_token %}
-            <input type="hidden" name="return_to" value="applications">
-            <button class="btn btn-danger" type="submit">Cancel application</button>
-          </form>
-        {% elif application.status == "cancelled" %}
-          <div class="meta">You can apply again from Find events if places are available.</div>
-        {% endif %}
-      </div>
-    </article>
-  {% empty %}
-    <div class="empty">
-      <p class="muted">You have not applied to any events yet.</p>
+{% if applications %}
+  <div class="card shadow-sm border-0">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th scope="col">Event</th>
+            <th scope="col">Date</th>
+            <th scope="col">Applied</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for application in applications %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ application.event.title }}</div>
+                <a class="small text-decoration-none" href="{% url 'events:club_profile' application.event.club.pk %}">{{ application.event.club.name }}</a>
+              </td>
+              <td class="text-nowrap">{{ application.event.start_at|date:"d M Y, H:i" }}</td>
+              <td class="text-nowrap text-body-secondary small">{{ application.created_at|date:"d M Y, H:i" }}</td>
+              <td>
+                <span class="badge fs-6 fw-semibold
+                  {% if application.status == 'approved' %}text-bg-success{% elif application.status == 'rejected' %}text-bg-danger{% elif application.status == 'cancelled' %}text-bg-secondary{% else %}text-bg-warning{% endif %}">{{ application.get_status_display }}</span>
+                {% if application.status == "rejected" and application.rejection_reason %}
+                  <div class="small text-body-secondary mt-1">Reason: {{ application.rejection_reason }}</div>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                {% if application.status == "pending" or application.status == "approved" %}
+                  <form method="post" action="{% url 'events:student_application_cancel' application.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="return_to" value="applications">
+                    <button class="btn btn-outline-danger btn-sm" type="submit">Cancel application</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="card shadow-sm border-0">
+    <div class="card-body text-center py-5">
+      <p class="text-body-secondary">You have not applied to any events yet.</p>
       <a class="btn btn-primary" href="{% url 'events:student_event_list' %}">Browse events</a>
     </div>
-  {% endfor %}
-</section>
+  </div>
+{% endif %}
 
 {% if is_paginated %}
-  <div class="pager">
-    {% if page_obj.has_previous %}
-      <a class="btn" href="?page={{ page_obj.previous_page_number }}">← Previous</a>
-    {% endif %}
-    <span class="muted" style="align-self:center">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
-    {% if page_obj.has_next %}
-      <a class="btn" href="?page={{ page_obj.next_page_number }}">Next →</a>
-    {% endif %}
-  </div>
+  <nav class="d-flex justify-content-center align-items-center gap-2 mt-3" aria-label="Pages">
+    {% if page_obj.has_previous %}<a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.previous_page_number }}">← Previous</a>{% endif %}
+    <span class="text-body-secondary small">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.next_page_number }}">Next →</a>{% endif %}
+  </nav>
 {% endif %}
 {% endblock %}
