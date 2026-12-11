@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.views import View
 from django.views.generic import ListView
 
+from .forms import StudentEventFilterForm
 from .models import Application, Event, User
 
 
@@ -34,11 +35,24 @@ class StudentEventListView(StudentRequiredMixin, ListView):
     paginate_by = 20
 
     def get_queryset(self):
+        events = Event.objects.filter(
+            status=Event.Status.PUBLISHED,
+            start_at__gt=timezone.now(),
+        )
+
+        # US7: optional filters; they combine with each other (AND).
+        self.filter_form = StudentEventFilterForm(self.request.GET or None)
+        if self.filter_form.is_bound and self.filter_form.is_valid():
+            data = self.filter_form.cleaned_data
+            if data["club"]:
+                events = events.filter(club=data["club"])
+            if data["date_from"]:
+                events = events.filter(start_at__date__gte=data["date_from"])
+            if data["date_to"]:
+                events = events.filter(start_at__date__lte=data["date_to"])
+
         return (
-            Event.objects.filter(
-                status=Event.Status.PUBLISHED,
-                start_at__gt=timezone.now(),
-            )
+            events
             .select_related("club")
             .annotate(
                 approved_total=Count(
@@ -80,6 +94,13 @@ class StudentEventListView(StudentRequiredMixin, ListView):
             event.is_full = event.approved_total >= event.capacity
             event.places_left = max(event.capacity - event.approved_total, 0)
         context["events"] = events
+        context["filter_form"] = self.filter_form
+        context["filters_active"] = any(
+            self.request.GET.get(name) for name in ("club", "date_from", "date_to")
+        )
+        query = self.request.GET.copy()
+        query.pop("page", None)
+        context["filter_query"] = query.urlencode()
         return context
 
 

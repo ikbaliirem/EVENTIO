@@ -194,3 +194,35 @@ class ApplicationReviewForm(forms.ModelForm):
         if cleaned.get("status") != Application.Status.REJECTED:
             cleaned["rejection_reason"] = ""
         return cleaned
+
+
+class StudentEventFilterForm(forms.Form):
+    """US7: filter the upcoming events list by club and date range (GET form)."""
+
+    club = forms.ModelChoiceField(
+        queryset=Club.objects.none(),
+        required=False,
+        empty_label="All clubs",
+    )
+    date_from = forms.DateField(
+        required=False,
+        label="From",
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+    )
+    date_to = forms.DateField(
+        required=False,
+        label="To",
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["club"].queryset = Club.objects.order_by("name")
+
+    def clean(self):
+        cleaned = super().clean()
+        date_from = cleaned.get("date_from")
+        date_to = cleaned.get("date_to")
+        if date_from and date_to and date_to < date_from:
+            self.add_error("date_to", "The end date must be on or after the start date.")
+        return cleaned
