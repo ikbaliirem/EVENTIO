@@ -8,6 +8,39 @@
   <p class="text-body-secondary mb-0">Browse published events and apply. Your application will be pending until the club reviews it.</p>
 </div>
 
+<form class="card border-0 shadow-sm mb-4" method="get" action="{% url 'events:student_event_list' %}" aria-label="Filter events">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-md-4">
+        <label class="form-label fw-semibold" for="{{ filter_form.club.id_for_label }}">Club</label>
+        <select class="form-select" name="club" id="{{ filter_form.club.id_for_label }}">
+          <option value="">All clubs</option>
+          {% for club in filter_form.fields.club.queryset %}
+            <option value="{{ club.pk }}"{% if filter_form.club.value|stringformat:"s" == club.pk|stringformat:"s" %} selected{% endif %}>{{ club.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label fw-semibold" for="id_date_from">From</label>
+        <input class="form-control{% if filter_form.date_from.errors %} is-invalid{% endif %}" type="date" name="date_from" id="id_date_from" value="{{ filter_form.date_from.value|default_if_none:'' }}">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label fw-semibold" for="id_date_to">To</label>
+        <input class="form-control{% if filter_form.date_to.errors %} is-invalid{% endif %}" type="date" name="date_to" id="id_date_to" value="{{ filter_form.date_to.value|default_if_none:'' }}">
+      </div>
+      <div class="col-12 col-md-2 d-flex gap-2">
+        <button class="btn btn-primary flex-fill" type="submit"><i class="bi bi-funnel me-1"></i>Filter</button>
+        {% if filters_active %}
+          <a class="btn btn-outline-secondary" href="{% url 'events:student_event_list' %}" title="Clear filters" aria-label="Clear filters"><i class="bi bi-x-lg"></i></a>
+        {% endif %}
+      </div>
+    </div>
+    {% for field in filter_form %}
+      {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    {% endfor %}
+  </div>
+</form>
+
 <div class="row g-3">
   {% for event in events %}
     <div class="col-12 col-md-6 col-xl-4">
@@ -57,7 +90,12 @@
       <div class="card border-0 shadow-sm">
         <div class="card-body text-center py-5 text-body-secondary">
           <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
-          There are no upcoming published events right now.
+          {% if filters_active %}
+            No events match your filters.
+            <div class="mt-3"><a class="btn btn-outline-primary btn-sm" href="{% url 'events:student_event_list' %}">Show all events</a></div>
+          {% else %}
+            There are no upcoming published events right now.
+          {% endif %}
         </div>
       </div>
     </div>
@@ -68,11 +106,11 @@
   <nav class="mt-4" aria-label="Pages">
     <ul class="pagination justify-content-center">
       {% if page_obj.has_previous %}
-        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">← Previous</a></li>
+        <li class="page-item"><a class="page-link" href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">← Previous</a></li>
       {% endif %}
       <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
       {% if page_obj.has_next %}
-        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next →</a></li>
+        <li class="page-item"><a class="page-link" href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next →</a></li>
       {% endif %}
     </ul>
   </nav>
