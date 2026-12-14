@@ -24,6 +24,11 @@ urlpatterns = [
     ),
     path("my-applications/", student_views.StudentApplicationListView.as_view(), name="student_application_list"),
     path(
+        "notifications/",
+        student_views.StudentNotificationListView.as_view(),
+        name="student_notification_list",
+    ),
+    path(
         "applications/<int:pk>/cancel/",
         student_views.StudentApplicationCancelView.as_view(),
         name="student_application_cancel",

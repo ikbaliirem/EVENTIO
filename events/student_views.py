@@ -12,7 +12,7 @@ from django.views import View
 from django.views.generic import ListView
 
 from .forms import StudentEventFilterForm
-from .models import Application, Event, User
+from .models import Application, Event, Notification, User
 
 
 class StudentRequiredMixin(LoginRequiredMixin):
@@ -162,6 +162,26 @@ class StudentApplicationListView(StudentRequiredMixin, ListView):
             Application.objects.filter(student=self.request.user)
             .select_related("event", "event__club")
             .order_by("-created_at")
+        )
+
+
+class StudentNotificationListView(StudentRequiredMixin, ListView):
+    """Show only the signed-in student's notifications, newest first."""
+
+    model = Notification
+    template_name = "events/student/notification_list.html"
+    context_object_name = "notifications"
+    paginate_by = 20
+
+    def get_queryset(self):
+        return (
+            Notification.objects.filter(recipient=self.request.user)
+            .select_related(
+                "application__event__club",
+                "announcement__club",
+                "announcement__event",
+            )
+            .order_by("-sent_at", "-pk")
         )
 
 
