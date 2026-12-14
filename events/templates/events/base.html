@@ -52,6 +52,9 @@
               <li class="nav-item">
                 <a class="nav-link" href="{% url 'events:student_application_list' %}"><i class="bi bi-card-checklist me-1"></i>My applications</a>
               </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'events:student_notification_list' %}"><i class="bi bi-bell me-1"></i>Notifications</a>
+              </li>
             {% else %}
               <li class="nav-item">
                 <a class="nav-link" href="{% url 'events:lead_event_list' %}"><i class="bi bi-kanban me-1"></i>My club events</a>

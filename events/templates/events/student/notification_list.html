@@ -1,0 +1,72 @@
+{% extends "events/base.html" %}
+
+{% block title %}Notifications · Eventio{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Notifications</h1>
+    <p class="text-body-secondary mb-0">Application decisions and updates about events you applied to, newest first.</p>
+  </div>
+  <a class="btn btn-outline-primary" href="{% url 'events:student_event_list' %}"><i class="bi bi-search me-1"></i>Find events</a>
+</div>
+
+{% if notifications %}
+  <div class="list-group shadow-sm">
+    {% for notification in notifications %}
+      <article class="list-group-item">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+          <div class="d-flex gap-3">
+            <span class="text-primary fs-5" aria-hidden="true">
+              {% if notification.application %}<i class="bi bi-clipboard-check"></i>
+              {% elif notification.announcement %}<i class="bi bi-megaphone"></i>
+              {% else %}<i class="bi bi-bell"></i>{% endif %}
+            </span>
+            <div>
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <span class="fw-semibold">
+                  {% if notification.application %}Application update
+                  {% elif notification.announcement %}Club announcement
+                  {% else %}Event update{% endif %}
+                </span>
+              </div>
+              <p class="mb-1">{{ notification.message }}</p>
+              {% if notification.application %}
+                <div class="small text-body-secondary">
+                  {{ notification.application.event.title }} · {{ notification.application.event.club.name }}
+                  <a class="ms-1" href="{% url 'events:student_application_list' %}">View my applications</a>
+                </div>
+              {% elif notification.announcement %}
+                <div class="small text-body-secondary">
+                  {{ notification.announcement.club.name }}
+                  {% if notification.announcement.event %} · {{ notification.announcement.event.title }}{% endif %}
+                  <a class="ms-1" href="{% url 'events:club_profile' notification.announcement.club.pk %}">View club</a>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+          <time class="small text-body-secondary text-nowrap" datetime="{{ notification.sent_at|date:'c' }}">
+            {{ notification.sent_at|date:"d M Y, H:i" }}
+          </time>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card border-0 shadow-sm">
+    <div class="card-body text-center py-5">
+      <i class="bi bi-bell-slash fs-1 d-block mb-2 text-body-secondary" aria-hidden="true"></i>
+      <h2 class="h5">No notifications yet</h2>
+      <p class="text-body-secondary mb-0">Updates about your applications and events will appear here.</p>
+    </div>
+  </div>
+{% endif %}
+
+{% if is_paginated %}
+  <nav class="d-flex justify-content-center align-items-center gap-2 mt-3" aria-label="Notification pages">
+    {% if page_obj.has_previous %}<a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.previous_page_number }}">← Previous</a>{% endif %}
+    <span class="text-body-secondary small">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.next_page_number }}">Next →</a>{% endif %}
+  </nav>
+{% endif %}
+{% endblock %}
