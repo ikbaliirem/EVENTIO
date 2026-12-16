@@ -102,6 +102,8 @@ yapıldığında da aynı e-posta gider.
   (`transaction.on_commit`). Kapasite dolu olduğu için reddedilen bir onay
   denemesinde e-posta gitmez.
 - Reddedilen başvurularda yöneticinin yazdığı sebep e-postaya eklenir.
+- Kayıt sayfasında e-posta zorunludur ve geçerli bir adres olmalıdır (US17).
+  Bu kural yeni kayıtlar içindir; eski hesaplara e-posta admin panelinden eklenebilir.
 - E-posta adresi olmayan öğrenciye e-posta gönderilmez; karar yine kaydedilir ve
   log'a uyarı düşülür. E-posta gönderilemezse de karar geri alınmaz.
 - Demo için **console** e-posta altyapısı kullanılır: yerelde e-postalar
