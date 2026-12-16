@@ -160,3 +160,19 @@ dönüşür. Davranışta değişiklik yoktur: URL'ler, form alanları ve kurall
 - Öğrenci etkinlik listesinde kontenjan "X places left" olarak gösterilir.
 
 Testler: `events/test_ui_layout.py`.
+
+## 404 sayfası ve menüde kullanıcı adı (US18)
+
+- Olmayan bir adrese gidildiğinde ortak tasarımlı 404 sayfası (`events/templates/404.html`)
+  çıkar. **Back to events** bağlantısı `home` adresine gider; bu adres öğrenciyi etkinlik
+  listesine, kulüp yöneticisini kendi etkinliklerine, giriş yapmamış kullanıcıyı giriş
+  sayfasına yönlendirir.
+- Django bu sayfayı yalnızca `DEBUG` kapalıyken (canlı sitede) kullanır. Yerelde
+  `DEBUG=true` ile Django'nun kendi hata sayfası görünür. Yerelde denemek için:
+  `DEBUG=false SECRET_KEY=yerel-deneme ALLOWED_HOSTS=127.0.0.1 python manage.py runserver --insecure`
+  (canlı ayarlar HTTPS beklediği için bu modda giriş yapılamayabilir; 404 sayfası yine görünür).
+- Menüde **Log out** düğmesinin yanında giriş yapan kullanıcının kullanıcı adı görünür
+  (geniş ekranlarda ad soyad da gösterilir).
+
+Testler: `events/test_us18_404_username.py`.
+

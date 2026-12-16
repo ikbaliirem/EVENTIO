@@ -1,0 +1,29 @@
+{% extends "events/base.html" %}
+
+{% block title %}Page not found · Eventio{% endblock %}
+
+{% block content %}
+{# US18: Django uses this page when DEBUG is off (the live site). #}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-9 col-lg-6">
+    <div class="card shadow-sm border-0 text-center">
+      <div class="card-body p-4 p-md-5">
+        <i class="bi bi-signpost-split fs-1 text-primary d-block mb-2"></i>
+        <p class="display-6 fw-bold text-body-secondary mb-1">404</p>
+        <h1 class="h3">Page not found</h1>
+        <p class="text-body-secondary mb-0">
+          The page you are looking for does not exist, was removed, or you don't have access to it.
+        </p>
+        {% if request_path %}
+          <p class="small text-body-secondary mt-2 mb-0"><code>{{ request_path }}</code></p>
+        {% endif %}
+
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+          {# "home" sends each user to their own events page (log in first if needed). #}
+          <a class="btn btn-primary" href="{% url 'home' %}"><i class="bi bi-arrow-left me-1"></i>Back to events</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
