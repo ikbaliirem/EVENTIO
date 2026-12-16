@@ -20,6 +20,9 @@
                    --bs-btn-hover-bg: #2536b0; --bs-btn-hover-border-color: #2536b0;
                    --bs-btn-active-bg: #2536b0; --bs-btn-active-border-color: #2536b0;
                    --bs-btn-disabled-bg: #3346d3; --bs-btn-disabled-border-color: #3346d3; }
+    .btn-outline-primary { --bs-btn-color: #3346d3; --bs-btn-border-color: #3346d3;
+                           --bs-btn-hover-bg: #3346d3; --bs-btn-hover-border-color: #3346d3;
+                           --bs-btn-active-bg: #2536b0; --bs-btn-active-border-color: #2536b0; }
     .navbar-brand { color: #3346d3 !important; }
     .event-meta { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .875rem; color: var(--bs-secondary-color); }
     .pre-line { white-space: pre-line; }
@@ -64,7 +67,10 @@
         </ul>
         <div class="d-flex flex-wrap align-items-center gap-2 py-2 py-md-0">
           {% if user.is_authenticated %}
-            <span class="navbar-text me-2"><i class="bi bi-person-circle me-1"></i>{{ user }}</span>
+            {# US18: show which account is logged in, next to Log out. #}
+            <span class="navbar-text me-2" data-testid="current-user" title="Logged in as {{ user.username }}">
+              <i class="bi bi-person-circle me-1"></i><span class="visually-hidden">Logged in as </span><span class="fw-semibold text-body">{{ user.username }}</span>{% if user.get_full_name %}<span class="d-none d-lg-inline"> · {{ user.get_full_name }}</span>{% endif %}
+            </span>
             <form method="post" action="{% url 'logout' %}" class="m-0">
               {% csrf_token %}
               <button class="btn btn-outline-secondary btn-sm" type="submit">Log out</button>
