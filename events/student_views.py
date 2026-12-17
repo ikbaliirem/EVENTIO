@@ -214,7 +214,9 @@ class StudentApplicationCancelView(StudentRequiredMixin, View):
                 ),
                 pk=application_ref.pk,
             )
-            if application.status not in (Application.Status.PENDING, Application.Status.APPROVED):
+            if event.status == Event.Status.CANCELLED:
+                messages.error(request, "This event was cancelled by the club, so there is nothing to cancel.")
+            elif application.status not in (Application.Status.PENDING, Application.Status.APPROVED):
                 messages.error(request, "Only pending or approved applications can be cancelled.")
             else:
                 application.status = Application.Status.CANCELLED
