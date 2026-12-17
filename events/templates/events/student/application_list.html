@@ -34,14 +34,19 @@
               <td class="text-nowrap">{{ application.event.start_at|date:"d M Y, H:i" }}</td>
               <td class="text-nowrap text-body-secondary small">{{ application.created_at|date:"d M Y, H:i" }}</td>
               <td>
+                {% if application.event.status == "cancelled" %}
+                  <span class="badge fs-6 fw-semibold text-bg-dark"><i class="bi bi-x-octagon me-1" aria-hidden="true"></i>Event cancelled</span>
+                  <div class="small text-body-secondary mt-1">The club cancelled this event.</div>
+                {% else %}
                 <span class="badge fs-6 fw-semibold
                   {% if application.status == 'approved' %}text-bg-success{% elif application.status == 'rejected' %}text-bg-danger{% elif application.status == 'cancelled' %}text-bg-secondary{% else %}text-bg-warning{% endif %}">{{ application.get_status_display }}</span>
-                {% if application.status == "rejected" and application.rejection_reason %}
+                {% endif %}
+                {% if application.event.status != "cancelled" and application.status == "rejected" and application.rejection_reason %}
                   <div class="small text-body-secondary mt-1">Reason: {{ application.rejection_reason }}</div>
                 {% endif %}
               </td>
               <td class="text-end">
-                {% if application.status == "pending" or application.status == "approved" %}
+                {% if application.event.status != "cancelled" and application.status == "pending" or application.event.status != "cancelled" and application.status == "approved" %}
                   <form method="post" action="{% url 'events:student_application_cancel' application.pk %}">
                     {% csrf_token %}
                     <input type="hidden" name="return_to" value="applications">
